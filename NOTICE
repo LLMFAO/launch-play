@@ -1,0 +1,22 @@
+Launch Play
+Copyright 2026 LLMFAO
+
+Transport icon path data
+The vector paths in app/src/main/kotlin/lol/llmfao/launchplay/ui/Chrome.kt
+(object Marks: play, pause, previous, next, shuffle, repeat, and repeat-one)
+are derived from Material Icons filled icons.
+Copyright Google LLC and the Material Icons authors.
+Licensed under the Apache License, Version 2.0.
+https://github.com/google/material-design-icons
+https://www.apache.org/licenses/LICENSE-2.0
+
+Those paths are not a copy of the Material Icons font files.
+The rest of the original Launch Play source is under the MIT license
+in the LICENSE file.
+
+Fonts
+The font files in app/src/main/res/font/ are not covered by MIT or
+Apache-2.0. Inter 4.1 and JetBrains Mono 2.304 are under the
+SIL Open Font License 1.1. See OFL.txt.
+"Inter" and "Inter UI" are trademarks of rsms.
+"JetBrains Mono" is a trademark of JetBrains s.r.o.

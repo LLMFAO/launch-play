@@ -1,0 +1,4 @@
+Package {
+    name: "launchcore"
+    version: "0.1.0"
+}

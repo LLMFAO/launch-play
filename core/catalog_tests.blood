@@ -1,0 +1,29 @@
+namespace launchcore
+
+test "video id" {
+    assert video_id("F6e2rM2-oLY", "") == "F6e2rM2-oLY"
+    assert video_id("", "https://youtu.be/dQw4w9WgVcQ") == "dQw4w9WgVcQ"
+    assert video_id("", "https://www.youtube.com/watch?v=dQw4w9WgVcQ") == "dQw4w9WgVcQ"
+    assert video_id("nope", "https://open.spotify.com/track/abc") == ""
+}
+
+test "spotify link" {
+    assert normalize_link("spotify:track:abc123") == "https://open.spotify.com/track/abc123"
+    assert is_link("spotify:album:xyz")
+    assert !is_link("daft punk")
+}
+
+test "stream url" {
+    assert stream_url("https://host/", "9", true) == "https://host/api/v1/tracks/9/stream?format=opus&bitrate=160"
+    assert stream_url("https://host", "9", false) == "https://host/api/v1/tracks/9/stream"
+    assert file_stream_url("https://host", "dQw4w9WgVcQ") == "https://host/api/stream/file?video_id=dQw4w9WgVcQ"
+}
+
+test "album order" {
+    let rows = [
+        Row { id: "2", title: "B", album: "Album", album_id: "album-1", number: 2 },
+        Row { id: "b", title: "Zed", album: "Zed", album_id: "zed", number: 1 },
+        Row { id: "1", title: "A", album: "Album", album_id: "album-1", number: 1 },
+    ]
+    assert album_order(rows.to_vec()) == ["1", "2", "b"].to_vec()
+}

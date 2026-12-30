@@ -1,0 +1,155 @@
+namespace launchcore
+
+pub fn is_video_id(song_id: str) -> bool {
+    if song_id.len() != 11 {
+        return false
+    }
+    for i in 0..song_id.len() {
+        let b = song_id.byte(i)
+        let digit = b >= 48 && b <= 57
+        let upper = b >= 65 && b <= 90
+        let lower = b >= 97 && b <= 122
+        let mark = b == 45 || b == 95
+        if !(digit || upper || lower || mark) {
+            return false
+        }
+    }
+    true
+}
+
+fn id_after(url: str, mark: str) -> str {
+    let at = url.find(mark) catch { NotFound => return "" }
+    let start = at + mark.len()
+    if url.len() < start + 11 {
+        return ""
+    }
+    let id = url[start..start + 11].clone()
+    if is_video_id(id) {
+        id.clone()
+    } else {
+        ""
+    }
+}
+
+pub fn video_id(song_id: str, url: str) -> str {
+    if is_video_id(song_id) {
+        return song_id.clone()
+    }
+    let from_query = id_after(url, "?v=")
+    if from_query != "" {
+        return from_query
+    }
+    let from_amp = id_after(url, "&v=")
+    if from_amp != "" {
+        return from_amp
+    }
+    id_after(url, "youtu.be/")
+}
+
+pub fn is_link(query: str) -> bool {
+    let s = query.trim()
+    s.starts_with("http://") || s.starts_with("https://") || s.starts_with("spotify:")
+}
+
+pub fn normalize_link(query: str) -> str {
+    let s = query.trim()
+    if !s.starts_with("spotify:") {
+        return s.clone()
+    }
+    let parts = s.split(":")
+    if parts.len() < 3 {
+        return s.clone()
+    }
+    let kind = parts.get(1) catch { NotFound => return s.clone() }
+    let id = parts.get(2) catch { NotFound => return s.clone() }
+    "https://open.spotify.com/$kind/$id"
+}
+
+fn trim_slash(base: str) -> str {
+    if base.ends_with("/") && base.len() > 0 {
+        base[0..base.len() - 1].clone()
+    } else {
+        base.clone()
+    }
+}
+
+pub fn stream_url(base: str, track_id: str, opus: bool) -> str {
+    let root = trim_slash(base)
+    let path = "$root/api/v1/tracks/$track_id/stream"
+    if opus {
+        "$path?format=opus&bitrate=160"
+    } else {
+        path
+    }
+}
+
+pub fn file_stream_url(base: str, video: str) -> str {
+    let root = trim_slash(base)
+    "$root/api/stream/file?video_id=$video"
+}
+
+pub struct Row {
+    pub id: str
+    pub title: str
+    pub album: str
+    pub album_id: str
+    pub number: u64
+}
+
+fn has_str(ids: Vec<str>, want: str) -> bool {
+    for id in ids {
+        if id == want {
+            return true
+        }
+    }
+    false
+}
+
+fn count_album(rows: Vec<Row>, album_id: str) -> u64 {
+    let n: u64 = 0
+    for row in rows {
+        if row.album_id == album_id {
+            n += 1
+        }
+    }
+    n
+}
+
+fn lowest_unused(rows: Vec<Row>, album_id: str, used: Vec<str>) -> str {
+    let best: u64 = std.u64.MAX
+    let best_id = ""
+    for row in rows {
+        let fresh = row.album_id == album_id && !has_str(used, row.id) && row.number < best
+        if fresh {
+            best = row.number
+            best_id = row.id.clone()
+        }
+    }
+    best_id
+}
+
+pub fn album_order(rows: Vec<Row>) -> Vec<str> {
+    let albums: Vec<str> = []
+    for row in rows {
+        let keep = row.album_id != "" && !has_str(albums, row.album_id)
+        if keep {
+            albums.push(row.album_id.clone())
+        }
+    }
+    let out: Vec<str> = []
+    for album_id in albums {
+        let left = count_album(rows, album_id)
+        loop (n: u64 = 0) {
+            if n >= left {
+                break
+            }
+            let pick = lowest_unused(rows, album_id, out)
+            if pick == "" {
+                break
+            }
+            out.push(pick.clone())
+            continue(n + 1)
+        }
+    }
+    out
+}
