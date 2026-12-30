@@ -38,8 +38,6 @@ Genre chips filter songs, albums, and artists from the library already loaded on
 
 Quality `auto` asks for Opus 160 off Wi-Fi. Playback uses the Downtify library, and `/api/stream/file` for a track that is not downloaded yet.
 
-Package: `lol.llmfao.launchplay`. Minimum Android 8.0 (API 26).
-
 ## Connect a server
 
 Launch Play does not ship a server address. A fresh install leaves the address empty. Open the Server tab, enter the URL of your Downtify server, and tap CONNECT. Pair from that tab when you want the phone named on the server. An address you save stays on that phone.
